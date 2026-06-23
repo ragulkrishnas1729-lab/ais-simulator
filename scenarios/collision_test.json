@@ -1,0 +1,57 @@
+{
+    "scenario": {
+        "name": "Collision Avoidance Test",
+        "description": "Head-on collision scenario. CPA = 0nm. TCPA approximately 6 minutes. Students must take avoiding action immediately.",
+        "version": "1.0"
+    },
+    "vessels": [
+        {
+            "mmsi": 235900001,
+            "vessel_name": "NORTHBOUND",
+            "call_sign": "GNRTH",
+            "vessel_class": "A",
+            "ship_type": 70,
+            "imo_number": 0,
+            "dim_bow": 150,
+            "dim_stern": 10,
+            "dim_port": 12,
+            "dim_starboard": 12,
+            "draught": 8.0,
+            "destination": "NORTH PORT",
+            "lat": 51.2667,
+            "lon": 0.0000,
+            "sog": 10.0,
+            "cog": 0.0,
+            "heading": 0,
+            "nav_status": 0,
+            "channel": "A",
+            "max_rot": 4.0,
+            "waypoints": []
+        },
+        {
+            "mmsi": 235900002,
+            "vessel_name": "SOUTHBOUND",
+            "call_sign": "GSTHO",
+            "vessel_class": "A",
+            "ship_type": 80,
+            "imo_number": 0,
+            "dim_bow": 200,
+            "dim_stern": 15,
+            "dim_port": 15,
+            "dim_starboard": 25,
+            "draught": 10.0,
+            "destination": "SOUTH PORT",
+            "lat": 51.2833,
+            "lon": 0.0000,
+            "sog": 10.0,
+            "cog": 180.0,
+            "heading": 180,
+            "nav_status": 0,
+            "channel": "B",
+            "max_rot": 2.0,
+            "waypoints": []
+        }
+    ],
+    "base_stations": [],
+    "atons": []
+}

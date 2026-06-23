@@ -1,0 +1,88 @@
+{
+    "scenario": {
+        "name": "Search and Rescue Exercise",
+        "description": "SAR coordination exercise. Multiple vessels converging on casualty position. Includes SAR aircraft.",
+        "version": "1.0"
+    },
+    "vessels": [
+        {
+            "mmsi": 232000001,
+            "vessel_name": "HMC VIGILANT",
+            "call_sign": "MGVL",
+            "vessel_class": "A",
+            "ship_type": 55,
+            "imo_number": 0,
+            "dim_bow": 45,
+            "dim_stern": 5,
+            "dim_port": 5,
+            "dim_starboard": 5,
+            "draught": 3.5,
+            "destination": "SAR AREA",
+            "lat": 50.5000,
+            "lon": -2.0000,
+            "sog": 22.0,
+            "cog": 180.0,
+            "heading": 180,
+            "nav_status": 0,
+            "channel": "A",
+            "max_rot": 15.0,
+            "waypoints": [
+                [50.5000, -2.0000],
+                [49.8000, -2.0000],
+                [50.5000, -2.0000]
+            ]
+        },
+        {
+            "mmsi": 232000002,
+            "vessel_name": "CASUALTY VESSEL",
+            "call_sign": "MCAS",
+            "vessel_class": "A",
+            "ship_type": 37,
+            "imo_number": 0,
+            "dim_bow": 10,
+            "dim_stern": 3,
+            "dim_port": 2,
+            "dim_starboard": 2,
+            "draught": 1.8,
+            "destination": "",
+            "lat": 49.8000,
+            "lon": -2.0000,
+            "sog": 0.0,
+            "cog": 0.0,
+            "heading": 45,
+            "nav_status": 2,
+            "channel": "B",
+            "max_rot": 0.0,
+            "waypoints": []
+        },
+        {
+            "mmsi": 232000003,
+            "vessel_name": "MV GOOD SAMARITAN",
+            "call_sign": "MGSM",
+            "vessel_class": "A",
+            "ship_type": 70,
+            "imo_number": 9567890,
+            "dim_bow": 120,
+            "dim_stern": 10,
+            "dim_port": 10,
+            "dim_starboard": 18,
+            "draught": 6.5,
+            "destination": "SAR AREA",
+            "lat": 49.5000,
+            "lon": -1.5000,
+            "sog": 15.0,
+            "cog": 315.0,
+            "heading": 315,
+            "nav_status": 0,
+            "channel": "A",
+            "max_rot": 5.0,
+            "waypoints": [
+                [49.5000, -1.5000],
+                [49.8000, -2.0000],
+                [49.5000, -1.5000]
+            ]
+        }
+    ],
+    "base_stations": [],
+    "atons": []
+}

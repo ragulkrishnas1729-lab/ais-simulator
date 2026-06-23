@@ -1,0 +1,116 @@
+{
+    "scenario": {
+        "name": "Singapore Strait Traffic",
+        "description": "Busy traffic separation scheme scenario. Multiple vessel types in confined waters.",
+        "version": "1.0"
+    },
+    "vessels": [
+        {
+            "mmsi": 563000001,
+            "vessel_name": "SINGAPORE EXPRESS",
+            "call_sign": "9V1234",
+            "vessel_class": "A",
+            "ship_type": 70,
+            "imo_number": 9345678,
+            "dim_bow": 280,
+            "dim_stern": 20,
+            "dim_port": 20,
+            "dim_starboard": 32,
+            "draught": 12.0,
+            "destination": "SINGAPORE",
+            "lat": 1.2000,
+            "lon": 103.6000,
+            "sog": 14.0,
+            "cog": 90.0,
+            "heading": 90,
+            "nav_status": 0,
+            "channel": "A",
+            "max_rot": 3.0,
+            "waypoints": [
+                [1.2000, 103.6000],
+                [1.2500, 103.8000],
+                [1.2897, 104.0000],
+                [1.2000, 103.6000]
+            ]
+        },
+        {
+            "mmsi": 563000002,
+            "vessel_name": "OCEAN PIONEER",
+            "call_sign": "9V2345",
+            "vessel_class": "A",
+            "ship_type": 80,
+            "imo_number": 9456789,
+            "dim_bow": 250,
+            "dim_stern": 15,
+            "dim_port": 15,
+            "dim_starboard": 28,
+            "draught": 11.2,
+            "destination": "PORT KLANG",
+            "lat": 1.3000,
+            "lon": 103.9000,
+            "sog": 8.5,
+            "cog": 270.0,
+            "heading": 270,
+            "nav_status": 0,
+            "channel": "B",
+            "max_rot": 2.0,
+            "waypoints": [
+                [1.3000, 103.9000],
+                [1.2500, 103.7000],
+                [1.2000, 103.5000],
+                [1.3000, 103.9000]
+            ]
+        },
+        {
+            "mmsi": 563100001,
+            "vessel_name": "SWIFT PILOT",
+            "call_sign": "9V9001",
+            "vessel_class": "B",
+            "ship_type": 50,
+            "imo_number": 0,
+            "dim_bow": 15,
+            "dim_stern": 5,
+            "dim_port": 3,
+            "dim_starboard": 3,
+            "draught": 2.5,
+            "destination": "PILOT STN",
+            "lat": 1.2500,
+            "lon": 103.8000,
+            "sog": 18.0,
+            "cog": 45.0,
+            "heading": 45,
+            "nav_status": 0,
+            "channel": "A",
+            "max_rot": 25.0,
+            "waypoints": [
+                [1.2500, 103.8000],
+                [1.3000, 103.8500],
+                [1.2000, 103.7500],
+                [1.2500, 103.8000]
+            ]
+        }
+    ],
+    "base_stations": [
+        {
+            "mmsi": 995630001,
+            "vessel_name": "SINGAPORE VTS",
+            "call_sign": "9VG",
+            "lat": 1.2600,
+            "lon": 103.8200,
+            "channel": "A"
+        }
+    ],
+    "atons": [
+        {
+            "mmsi": 995630002,
+            "vessel_name": "RAFFLES LIGHT",
+            "call_sign": "",
+            "lat": 1.1667,
+            "lon": 103.6833,
+            "aton_type": 20,
+            "off_position": 0,
+            "virtual_aton": 0,
+            "channel": "A"
+        }
+    ]
+}

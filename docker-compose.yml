@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  # We are defining a new service called "database"
+  database:
+    # 1. Pull the official, lightweight PostgreSQL Linux image
+    image: postgres:15-alpine
+    # 2. Set the default admin credentials for our new database
+    environment:
+      POSTGRES_USER: vts_admin
+      POSTGRES_PASSWORD: supersecretpassword
+      POSTGRES_DB: ais_history
+    # 3. Punch a hole through the container so Python can connect to it
+    ports:
+      - "5432:5432"
