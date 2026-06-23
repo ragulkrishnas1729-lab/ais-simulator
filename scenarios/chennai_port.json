@@ -1,0 +1,182 @@
+{
+    "scenario": {
+        "name": "Chennai Port Traffic",
+        "description": "Live maritime traffic simulation in Chennai Port and surrounding Bay of Bengal waters. Home waters scenario.",
+        "version": "1.0"
+    },
+    "vessels": [
+        {
+            "mmsi": 419123456,
+            "vessel_name": "CHENNAI STAR",
+            "call_sign": "VUC001",
+            "vessel_class": "A",
+            "ship_type": 70,
+            "imo_number": 9234001,
+            "dim_bow": 180,
+            "dim_stern": 15,
+            "dim_port": 15,
+            "dim_starboard": 25,
+            "draught": 9.5,
+            "destination": "CHENNAI PORT",
+            "lat": 13.0800,
+            "lon": 80.1600,
+            "sog": 8.0,
+            "cog": 90.0,
+            "heading": 90,
+            "nav_status": 0,
+            "channel": "A",
+            "max_rot": 4.0,
+            "waypoints": [
+                [13.0800, 80.1600],
+                [13.0827, 80.2900],
+                [13.1000, 80.2900],
+                [13.0800, 80.1600]
+            ]
+        },
+        {
+            "mmsi": 419654321,
+            "vessel_name": "BAY QUEEN",
+            "call_sign": "VUC002",
+            "vessel_class": "A",
+            "ship_type": 80,
+            "imo_number": 9345002,
+            "dim_bow": 220,
+            "dim_stern": 18,
+            "dim_port": 18,
+            "dim_starboard": 30,
+            "draught": 11.0,
+            "destination": "ENNORE PORT",
+            "lat": 13.2500,
+            "lon": 80.3200,
+            "sog": 6.8,
+            "cog": 270.0,
+            "heading": 270,
+            "nav_status": 0,
+            "channel": "B",
+            "max_rot": 2.0,
+            "waypoints": [
+                [13.2500, 80.3200],
+                [13.2000, 80.2000],
+                [13.1500, 80.1500],
+                [13.2500, 80.3200]
+            ]
+        },
+        {
+            "mmsi": 419777777,
+            "vessel_name": "OCEAN KING",
+            "call_sign": "VUC003",
+            "vessel_class": "A",
+            "ship_type": 70,
+            "imo_number": 9456003,
+            "dim_bow": 150,
+            "dim_stern": 12,
+            "dim_port": 12,
+            "dim_starboard": 20,
+            "draught": 8.0,
+            "destination": "KATTUPALLI",
+            "lat": 13.4100,
+            "lon": 80.2500,
+            "sog": 3.5,
+            "cog": 160.0,
+            "heading": 160,
+            "nav_status": 0,
+            "channel": "A",
+            "max_rot": 5.0,
+            "waypoints": [
+                [13.4100, 80.2500],
+                [13.2000, 80.2800],
+                [13.0900, 80.2900],
+                [13.4100, 80.2500]
+            ]
+        },
+        {
+            "mmsi": 419888001,
+            "vessel_name": "COROMANDEL",
+            "call_sign": "VUC004",
+            "vessel_class": "A",
+            "ship_type": 60,
+            "imo_number": 9567004,
+            "dim_bow": 80,
+            "dim_stern": 8,
+            "dim_port": 8,
+            "dim_starboard": 12,
+            "draught": 4.5,
+            "destination": "PUDUCHERRY",
+            "lat": 12.9500,
+            "lon": 80.1900,
+            "sog": 12.0,
+            "cog": 180.0,
+            "heading": 180,
+            "nav_status": 0,
+            "channel": "B",
+            "max_rot": 8.0,
+            "waypoints": [
+                [12.9500, 80.1900],
+                [12.7000, 80.2500],
+                [12.5000, 80.2000],
+                [12.9500, 80.1900]
+            ]
+        },
+        {
+            "mmsi": 419999001,
+            "vessel_name": "MARINA PRIDE",
+            "call_sign": "VUC005",
+            "vessel_class": "B",
+            "ship_type": 37,
+            "imo_number": 0,
+            "dim_bow": 12,
+            "dim_stern": 3,
+            "dim_port": 3,
+            "dim_starboard": 3,
+            "draught": 1.5,
+            "destination": "MARINA BEACH",
+            "lat": 13.0600,
+            "lon": 80.2800,
+            "sog": 5.0,
+            "cog": 0.0,
+            "heading": 0,
+            "nav_status": 0,
+            "channel": "A",
+            "max_rot": 20.0,
+            "waypoints": [
+                [13.0600, 80.2800],
+                [13.1500, 80.2900],
+                [13.0600, 80.2800]
+            ]
+        }
+    ],
+    "base_stations": [
+        {
+            "mmsi": 994190001,
+            "vessel_name": "CHENNAI VTS",
+            "call_sign": "VUC",
+            "lat": 13.0827,
+            "lon": 80.2892,
+            "channel": "A"
+        }
+    ],
+    "atons": [
+        {
+            "mmsi": 994190002,
+            "vessel_name": "CHENNAI FAIRWAY",
+            "call_sign": "",
+            "lat": 13.0900,
+            "lon": 80.3100,
+            "aton_type": 16,
+            "off_position": 0,
+            "virtual_aton": 0,
+            "channel": "A"
+        },
+        {
+            "mmsi": 994190003,
+            "vessel_name": "ENNORE LIGHT",
+            "call_sign": "",
+            "lat": 13.2200,
+            "lon": 80.3300,
+            "aton_type": 20,
+            "off_position": 0,
+            "virtual_aton": 0,
+            "channel": "B"
+        }
+    ]
+}

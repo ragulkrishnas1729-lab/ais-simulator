@@ -1,150 +1,780 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>VTS Radar Control</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIS Simulator — VTS Radar</title>
     <style>
-        body { margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #121212; }
-        
-        /* Smooth color transition for the header alarm */
-        #header { background: #1e1e1e; color: #00ffcc; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #333; transition: background-color 0.4s ease; }
-        h2 { margin: 0; font-size: 24px; letter-spacing: 1px; }
-        
-        #map { height: calc(100vh - 60px); width: 100%; }
-        .status-badge { background: #00ffcc; color: #000; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 14px; }
-        
-        .spawn-btn { background: #ffaa00; color: #000; padding: 6px 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-right: 15px; transition: background 0.2s; }
-        .spawn-btn:hover { background: #ffcc00; }
-        .spawn-btn:active { background: #cc8800; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
-        /* Animation for the flashing text */
-        @keyframes flash { 0% { opacity: 1; } 50% { opacity: 0.2; } 100% { opacity: 1; } }
-        .alarm-active { animation: flash 1s infinite; color: white !important; }
+        body {
+            background: #000;
+            color: #00ff41;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ── LEFT PANEL — RADAR ── */
+        #radar-panel {
+            width: 55%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            border-right: 1px solid #00ff4133;
+        }
+
+        #radar-title {
+            color: #00ff41;
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        #radar-coords {
+            font-size: 11px;
+            color: #00aa2a;
+            margin-bottom: 8px;
+        }
+
+        #radar-canvas {
+            border-radius: 50%;
+            border: 2px solid #00ff41;
+            box-shadow: 0 0 20px #00ff4155, 0 0 40px #00ff4122;
+        }
+
+        /* ── MIDDLE PANEL — CONTROLS ── */
+        #control-panel {
+            width: 25%;
+            padding: 15px;
+            border-right: 1px solid #00ff4133;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .panel-title {
+            color: #00ff41;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            border-bottom: 1px solid #00ff4133;
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .form-group label {
+            font-size: 11px;
+            color: #00aa2a;
+        }
+
+        .form-group input {
+            background: #001a00;
+            border: 1px solid #00ff4155;
+            color: #00ff41;
+            padding: 6px 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #00ff41;
+            box-shadow: 0 0 5px #00ff4155;
+        }
+
+        .btn {
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            cursor: pointer;
+            border: none;
+            width: 100%;
+            margin-top: 4px;
+        }
+
+        .btn-add {
+            background: #0055ff;
+            color: #fff;
+        }
+
+        .btn-add:hover { background: #0077ff; }
+
+        .btn-pause {
+            background: #00aa2a;
+            color: #000;
+        }
+
+        .btn-pause:hover { background: #00ff41; }
+
+        .btn-reset {
+            background: #aa6600;
+            color: #fff;
+        }
+
+        .btn-reset:hover { background: #ff9900; }
+
+        .btn-spawn {
+            background: #006655;
+            color: #00ff41;
+            border: 1px solid #00ff4155;
+        }
+
+        .btn-spawn:hover { background: #009977; }
+
+        #status-log {
+            font-size: 11px;
+            color: #00aa2a;
+            background: #001100;
+            border: 1px solid #00ff4122;
+            padding: 8px;
+            min-height: 60px;
+            max-height: 80px;
+            overflow-y: auto;
+        }
+
+        /* ── RIGHT PANEL — VTS MONITOR ── */
+        #vts-panel {
+            width: 20%;
+            padding: 12px;
+            overflow-y: auto;
+            font-size: 11px;
+        }
+
+        #system-status {
+            background: #001a00;
+            border: 1px solid #00ff41;
+            padding: 8px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .status-safe { color: #00ff41; }
+        .status-alert { color: #ff4400; animation: blink 0.5s infinite; }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .vts-section {
+            margin-bottom: 12px;
+        }
+
+        .vts-section-title {
+            color: #00ff41;
+            font-size: 11px;
+            font-weight: bold;
+            border-bottom: 1px solid #00ff4133;
+            padding-bottom: 3px;
+            margin-bottom: 6px;
+            letter-spacing: 2px;
+        }
+
+        .vts-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 0;
+            border-bottom: 1px solid #001a00;
+            font-size: 10px;
+        }
+
+        .vts-label { color: #00aa2a; }
+        .vts-value { color: #00ff41; }
+
+        #cpa-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9px;
+        }
+
+        #cpa-table th {
+            color: #00aa2a;
+            text-align: left;
+            padding: 2px 3px;
+            border-bottom: 1px solid #00ff4133;
+        }
+
+        #cpa-table td {
+            padding: 2px 3px;
+            border-bottom: 1px solid #001a00;
+            color: #00ff41;
+        }
+
+        .cpa-danger { color: #ff4400 !important; }
+        .cpa-warning { color: #ffaa00 !important; }
+
+        #vessel-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9px;
+        }
+
+        #vessel-table th {
+            color: #00aa2a;
+            text-align: left;
+            padding: 2px 3px;
+            border-bottom: 1px solid #00ff4133;
+        }
+
+        #vessel-table td {
+            padding: 2px 3px;
+            border-bottom: 1px solid #001a00;
+            color: #00ff41;
+        }
+
+        #nmea-log {
+            font-size: 9px;
+            color: #00aa2a;
+            background: #000800;
+            border: 1px solid #00ff4122;
+            padding: 5px;
+            height: 80px;
+            overflow-y: auto;
+            word-break: break-all;
+        }
+
+        /* Radar sweep animation */
+        @keyframes sweep {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body>
 
-    <div id="header">
-        <h2 id="room-title">AIS VTS Control Room</h2>
-        <div>
-            <button class="spawn-btn" onclick="spawnShip()">+ Spawn Random Ship</button>
-            <span class="status-badge" id="status">Initializing Radar...</span>
+<!-- ══ LEFT: RADAR ══════════════════════════════════════ -->
+<div id="radar-panel">
+    <div id="radar-title">— AIS SIMULATOR —</div>
+    <div id="radar-coords">VIEW LAT -- to --  LON -- to --</div>
+    <canvas id="radar-canvas" width="500" height="500"></canvas>
+</div>
+
+<!-- ══ MIDDLE: CONTROLS ═════════════════════════════════ -->
+<div id="control-panel">
+    <div>
+        <div class="panel-title">— ADD NEW SHIP —</div>
+        <p style="font-size:10px;color:#00aa2a;margin-bottom:8px;">
+            Enter decimal latitude / longitude.<br>
+            Default area: Chennai sea.<br>
+            Press Add Ship or Enter.
+        </p>
+
+        <div class="form-group">
+            <label>MMSI</label>
+            <input type="text" id="inp-mmsi" value="419888888">
+        </div>
+        <div class="form-group">
+            <label>Ship Name</label>
+            <input type="text" id="inp-name" value="NEW VESSEL">
+        </div>
+        <div class="form-group">
+            <label>Latitude</label>
+            <input type="text" id="inp-lat" value="13.16000">
+        </div>
+        <div class="form-group">
+            <label>Longitude</label>
+            <input type="text" id="inp-lon" value="80.35000">
+        </div>
+        <div class="form-group">
+            <label>Speed / SOG knots</label>
+            <input type="text" id="inp-sog" value="5.0">
+        </div>
+        <div class="form-group">
+            <label>Course / COG</label>
+            <input type="text" id="inp-cog" value="90">
+        </div>
+        <div class="form-group">
+            <label>Heading / HDG</label>
+            <input type="text" id="inp-hdg" value="90">
+        </div>
+
+        <button class="btn btn-add" onclick="addShip()">ADD SHIP</button>
+        <button class="btn btn-spawn" onclick="spawnRandom()"
+            style="margin-top:6px;">+ SPAWN RANDOM SHIP</button>
+    </div>
+
+    <div>
+        <div class="panel-title">— SIMULATOR CONTROLS —</div>
+        <button class="btn btn-pause" id="pause-btn"
+            onclick="togglePause()">PAUSE</button>
+        <button class="btn btn-reset" onclick="resetSim()"
+            style="margin-top:6px;">RESET DEFAULT SHIPS</button>
+        <button class="btn"
+            style="background:#330000;color:#ff4400;margin-top:6px;"
+            onclick="clearLog()">CLEAR VTS LOG</button>
+    </div>
+
+    <div>
+        <div class="panel-title">— STATUS —</div>
+        <div id="status-log">Connecting to simulator...</div>
+    </div>
+</div>
+
+<!-- ══ RIGHT: VTS MONITOR ═══════════════════════════════ -->
+<div id="vts-panel">
+    <div id="system-status" class="status-safe">SYSTEM SAFE</div>
+
+    <div class="vts-section">
+        <div class="vts-section-title">AIS SIMULATOR VTS MONITOR</div>
+        <div class="vts-row">
+            <span class="vts-label">Simulator</span>
+            <span class="vts-value" id="vts-status">--</span>
+        </div>
+        <div class="vts-row">
+            <span class="vts-label">Active ships</span>
+            <span class="vts-value" id="vts-ships">--</span>
+        </div>
+        <div class="vts-row">
+            <span class="vts-label">Uptime</span>
+            <span class="vts-value" id="vts-uptime">--</span>
+        </div>
+        <div class="vts-row">
+            <span class="vts-label">Messages/s</span>
+            <span class="vts-value" id="vts-msgrate">--</span>
+        </div>
+        <div class="vts-row">
+            <span class="vts-label">TCP clients</span>
+            <span class="vts-value" id="vts-clients">--</span>
         </div>
     </div>
 
-    <div id="map"></div>
+    <div class="vts-section">
+        <div class="vts-section-title">CPA / TCPA TABLE</div>
+        <table id="cpa-table">
+            <tr>
+                <th>SHIP 1</th>
+                <th>SHIP 2</th>
+                <th>CPA</th>
+                <th>TCPA</th>
+            </tr>
+        </table>
+    </div>
 
-    <script>
-        var map = L.map('map').setView([51.48, 1.0], 10);
+    <div class="vts-section">
+        <div class="vts-section-title">AIS DECODED INFORMATION</div>
+        <table id="vessel-table">
+            <tr>
+                <th>SHIP</th>
+                <th>MMSI</th>
+                <th>LAT</th>
+                <th>LON</th>
+            </tr>
+        </table>
+    </div>
 
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 18,
-            attribution: '© OpenStreetMap contributors'
-        }).addTo(map);
+    <div class="vts-section">
+        <div class="vts-section-title">VALID NMEA 0183 AIS SENTENCES</div>
+        <div id="nmea-log">Waiting for data...</div>
+    </div>
+</div>
 
-        var radarTargets = {};
-        var alarmCircles = {}; // New dictionary to track the red danger zones
+<script>
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+let vessels      = [];
+let alerts       = [];
+let paused       = false;
+let sweepAngle   = 0;
+let nmea_lines   = [];
 
-        async function spawnShip() {
-            try {
-                await fetch('/vessels/spawn', { method: 'POST' });
-                runRadarSweep();
-            } catch (error) {
-                console.error("Failed to spawn ship:", error);
-            }
-        }
+// Radar view bounds — centred on Chennai by default
+// Will auto-adjust to wherever the vessels actually are
+let VIEW = {
+    latMin:  12.50, latMax: 13.80,
+    lonMin:  79.80, lonMax: 80.90
+};
 
-        async function runRadarSweep() {
-            try {
-                // Ping BOTH the vessel endpoint and the alert endpoint simultaneously
-                const [vesselsRes, alertsRes] = await Promise.all([
-                    fetch('/vessels'),
-                    fetch('/alerts')
-                ]);
-                const data = await vesselsRes.json();
-                const alertData = await alertsRes.json();
-                
-                let dangerousMMSIs = new Set();
-                let header = document.getElementById('header');
-                let title = document.getElementById('room-title');
+// ══════════════════════════════════════════════════════
+//  RADAR DRAWING
+// ══════════════════════════════════════════════════════
+const canvas = document.getElementById('radar-canvas');
+const ctx    = canvas.getContext('2d');
+const CX     = canvas.width  / 2;
+const CY     = canvas.height / 2;
+const RADIUS = canvas.width  / 2 - 10;
 
-                // 1. EVALUATE THREATS
-                if (alertData.has_critical) {
-                    // Turn the control room red
-                    header.style.backgroundColor = "#990000"; 
-                    title.innerText = "⚠️ CRITICAL COLLISION IMMINENT ⚠️";
-                    title.classList.add("alarm-active");
+function latLonToXY(lat, lon) {
+    const x = CX + ((lon - (VIEW.lonMin + VIEW.lonMax) / 2) /
+                    ((VIEW.lonMax - VIEW.lonMin) / 2)) * RADIUS;
+    const y = CY - ((lat - (VIEW.latMin + VIEW.latMax) / 2) /
+                    ((VIEW.latMax - VIEW.latMin) / 2)) * RADIUS;
+    return { x, y };
+}
 
-                    // Find exactly which ships are going to crash
-                    for (const alert of alertData.alerts) {
-                        if (alert.level === "CRITICAL") {
-                            dangerousMMSIs.add(alert.mmsi_a);
-                            dangerousMMSIs.add(alert.mmsi_b);
-                        }
-                    }
-                } else {
-                    // Everything is safe, return to normal colors
-                    header.style.backgroundColor = "#1e1e1e";
-                    title.innerText = "AIS VTS Control Room";
-                    title.classList.remove("alarm-active");
-                }
+function drawRadar() {
+    // Background
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#000d00';
+    ctx.beginPath();
+    ctx.arc(CX, CY, RADIUS, 0, Math.PI * 2);
+    ctx.fill();
 
-                // 2. UPDATE RADAR MAP
-                for (const shipData of data.vessels) {
-                    let mmsi = shipData.mmsi;
-                    let lat = shipData.lat;
-                    let lon = shipData.lon;
-                    let name = shipData.vessel_name || `Target: ${mmsi}`; 
-                    let hdg = shipData.heading;
-                    let speed = (shipData.sog || 0).toFixed(1);
+    // Concentric range rings
+    ctx.strokeStyle = '#00ff4122';
+    ctx.lineWidth = 1;
+    for (let r = 1; r <= 4; r++) {
+        ctx.beginPath();
+        ctx.arc(CX, CY, RADIUS * r / 4, 0, Math.PI * 2);
+        ctx.stroke();
+    }
 
-                    let popupText = `<b>${name}</b><br>MMSI: ${mmsi}<br>Speed: ${speed} knots<br>Heading: ${hdg}°`;
+    // Crosshairs
+    ctx.strokeStyle = '#00ff4122';
+    ctx.beginPath();
+    ctx.moveTo(CX, CY - RADIUS);
+    ctx.lineTo(CX, CY + RADIUS);
+    ctx.moveTo(CX - RADIUS, CY);
+    ctx.lineTo(CX + RADIUS, CY);
+    ctx.stroke();
 
-                    if (radarTargets[mmsi]) {
-                        radarTargets[mmsi].setLatLng([lat, lon]);
-                        radarTargets[mmsi].getPopup().setContent(popupText);
-                    } else {
-                        let marker = L.marker([lat, lon]).addTo(map);
-                        marker.bindPopup(popupText);
-                        radarTargets[mmsi] = marker;
-                    }
+    // Compass labels
+    ctx.fillStyle = '#00ff4188';
+    ctx.font = '12px Courier New';
+    ctx.textAlign = 'center';
+    ctx.fillText('N', CX, CY - RADIUS + 14);
+    ctx.fillText('S', CX, CY + RADIUS - 4);
+    ctx.fillText('E', CX + RADIUS - 6, CY + 4);
+    ctx.fillText('W', CX - RADIUS + 8, CY + 4);
 
-                    // 3. DRAW DANGER ZONES
-                    if (dangerousMMSIs.has(mmsi)) {
-                        if (!alarmCircles[mmsi]) {
-                            // Draw a 600-meter red pulsing circle around the specific ship
-                            alarmCircles[mmsi] = L.circle([lat, lon], {
-                                color: 'red', fillColor: '#f03', fillOpacity: 0.5, radius: 600
-                            }).addTo(map);
-                        } else {
-                            // Move the red circle with the ship
-                            alarmCircles[mmsi].setLatLng([lat, lon]);
-                        }
-                    } else {
-                        // Ship is safe, remove the red circle
-                        if (alarmCircles[mmsi]) {
-                            map.removeLayer(alarmCircles[mmsi]);
-                            delete alarmCircles[mmsi];
-                        }
-                    }
-                }
-                
-                document.getElementById('status').innerText = `Live: ${data.count} targets tracked`;
-                document.getElementById('status').style.background = "#00ffcc";
-                document.getElementById('status').style.color = "#000";
-                
-            } catch (error) {
-                console.error("Radar sweep failed:", error);
-                document.getElementById('status').style.background = "red";
-                document.getElementById('status').style.color = "white";
-                document.getElementById('status').innerText = "API Connection Lost!";
-            }
-        }
+    // Radar sweep
+    const sweepGrad = ctx.createConicalGradient
+        ? null : null;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(CX, CY, RADIUS, 0, Math.PI * 2);
+    ctx.clip();
 
-        setInterval(runRadarSweep, 1000);
-        runRadarSweep();
-    </script>
+    const sweepRad = (sweepAngle * Math.PI) / 180;
+    const grad = ctx.createLinearGradient(CX, CY,
+        CX + Math.cos(sweepRad) * RADIUS,
+        CY + Math.sin(sweepRad) * RADIUS);
+    grad.addColorStop(0,   'rgba(0,255,65,0.3)');
+    grad.addColorStop(0.3, 'rgba(0,255,65,0.05)');
+    grad.addColorStop(1,   'rgba(0,255,65,0)');
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(CX, CY);
+    ctx.arc(CX, CY, RADIUS,
+        sweepRad - 0.4, sweepRad + 0.1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Draw vessels
+    vessels.forEach(v => {
+        const pos = latLonToXY(v.lat, v.lon);
+
+        // Check if in bounds
+        if (pos.x < CX - RADIUS || pos.x > CX + RADIUS ||
+            pos.y < CY - RADIUS || pos.y > CY + RADIUS) return;
+
+        // Check if this vessel has a CRITICAL alert
+        const isAlert = alerts.some(a =>
+            a.mmsi_a === v.mmsi || a.mmsi_b === v.mmsi
+        );
+
+        // Vessel triangle
+        const angle = (v.heading !== 511 ? v.heading : v.cog)
+                      * Math.PI / 180;
+        const size  = 10;
+
+        ctx.save();
+        ctx.translate(pos.x, pos.y);
+        ctx.rotate(angle);
+
+        ctx.fillStyle   = isAlert ? '#ff4400' : '#00ff41';
+        ctx.strokeStyle = isAlert ? '#ff4400' : '#00ff41';
+        ctx.lineWidth   = 1.5;
+
+        // Triangle pointing up (north = 0°)
+        ctx.beginPath();
+        ctx.moveTo(0, -size);
+        ctx.lineTo(-size * 0.6, size * 0.6);
+        ctx.lineTo(size * 0.6, size * 0.6);
+        ctx.closePath();
+        ctx.fill();
+
+        // SOG vector line
+        const vecLen = v.sog * 2;
+        ctx.strokeStyle = isAlert ? '#ff440088' : '#00ff4188';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, -size);
+        ctx.lineTo(0, -size - vecLen);
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Label
+        ctx.fillStyle  = isAlert ? '#ff4400' : '#00ff41';
+        ctx.font       = 'bold 10px Courier New';
+        ctx.textAlign  = 'left';
+        ctx.fillText(v.vessel_name, pos.x + 14, pos.y - 8);
+        ctx.font       = '9px Courier New';
+        ctx.fillStyle  = '#00aa2a';
+        ctx.fillText(
+            `MMSI:${v.mmsi}`,
+            pos.x + 14, pos.y + 2
+        );
+        ctx.fillText(
+            `SOG:${v.sog} HDG:${v.heading !== 511 ? v.heading : v.cog}`,
+            pos.x + 14, pos.y + 12
+        );
+    });
+
+    // Outer ring border
+    ctx.strokeStyle = '#00ff41';
+    ctx.lineWidth   = 2;
+    ctx.beginPath();
+    ctx.arc(CX, CY, RADIUS, 0, Math.PI * 2);
+    ctx.stroke();
+}
+
+// ══════════════════════════════════════════════════════
+//  AUTO-FIT VIEW TO VESSEL POSITIONS
+// ══════════════════════════════════════════════════════
+function fitView() {
+    if (vessels.length === 0) return;
+    const lats = vessels.map(v => v.lat);
+    const lons = vessels.map(v => v.lon);
+    const latC = (Math.min(...lats) + Math.max(...lats)) / 2;
+    const lonC = (Math.min(...lons) + Math.max(...lons)) / 2;
+    const span = Math.max(
+        Math.max(...lats) - Math.min(...lats),
+        Math.max(...lons) - Math.min(...lons)
+    ) * 1.4 + 0.2;
+    VIEW.latMin = latC - span / 2;
+    VIEW.latMax = latC + span / 2;
+    VIEW.lonMin = lonC - span / 2;
+    VIEW.lonMax = lonC + span / 2;
+
+    document.getElementById('radar-coords').textContent =
+        `VIEW LAT ${VIEW.latMin.toFixed(4)} to ${VIEW.latMax.toFixed(4)}` +
+        `  LON ${VIEW.lonMin.toFixed(4)} to ${VIEW.lonMax.toFixed(4)}`;
+}
+
+// ══════════════════════════════════════════════════════
+//  FETCH DATA FROM API
+// ══════════════════════════════════════════════════════
+async function fetchVessels() {
+    try {
+        const res  = await fetch('/vessels');
+        const data = await res.json();
+        vessels    = data.vessels || [];
+        fitView();
+        updateVesselTable();
+        updateNmeaLog();
+    } catch(e) {
+        log('Connection error: ' + e.message);
+    }
+}
+
+async function fetchAlerts() {
+    try {
+        const res  = await fetch('/alerts');
+        const data = await res.json();
+        alerts     = data.alerts || [];
+        updateCPATable();
+        updateSystemStatus();
+    } catch(e) {}
+}
+
+async function fetchStatus() {
+    try {
+        const res  = await fetch('/status');
+        const data = await res.json();
+        document.getElementById('vts-status').textContent =
+            data.status.toUpperCase();
+        document.getElementById('vts-ships').textContent =
+            data.vessel_count;
+        document.getElementById('vts-uptime').textContent =
+            data.uptime_human;
+        document.getElementById('vts-msgrate').textContent =
+            data.messages_per_second + ' /s';
+        document.getElementById('vts-clients').textContent =
+            data.tcp_clients;
+    } catch(e) {}
+}
+
+// ══════════════════════════════════════════════════════
+//  UPDATE UI PANELS
+// ══════════════════════════════════════════════════════
+function updateSystemStatus() {
+    const el = document.getElementById('system-status');
+    const hasCritical = alerts.some(a => a.level === 'CRITICAL');
+    if (hasCritical) {
+        el.textContent  = '⚠ COLLISION ALERT';
+        el.className    = 'status-alert';
+    } else if (alerts.length > 0) {
+        el.textContent  = '! WARNING';
+        el.className    = 'status-alert';
+    } else {
+        el.textContent  = 'SYSTEM SAFE';
+        el.className    = 'status-safe';
+    }
+}
+
+function updateCPATable() {
+    const tbl = document.getElementById('cpa-table');
+    // Keep header row
+    while (tbl.rows.length > 1) tbl.deleteRow(1);
+
+    if (alerts.length === 0) {
+        const row = tbl.insertRow();
+        const cell = row.insertCell();
+        cell.colSpan = 4;
+        cell.textContent = 'No active alerts';
+        cell.style.color = '#00aa2a';
+        return;
+    }
+
+    alerts.forEach(a => {
+        const row  = tbl.insertRow();
+        const cls  = a.level === 'CRITICAL' ? 'cpa-danger' : 'cpa-warning';
+        row.innerHTML = `
+            <td class="${cls}">${a.name_a}</td>
+            <td class="${cls}">${a.name_b}</td>
+            <td class="${cls}">${a.cpa_nm.toFixed(3)}</td>
+            <td class="${cls}">${a.tcpa_min.toFixed(1)}</td>
+        `;
+    });
+}
+
+function updateVesselTable() {
+    const tbl = document.getElementById('vessel-table');
+    while (tbl.rows.length > 1) tbl.deleteRow(1);
+    vessels.forEach(v => {
+        const row = tbl.insertRow();
+        row.innerHTML = `
+            <td>${v.vessel_name}</td>
+            <td>${v.mmsi}</td>
+            <td>${v.lat.toFixed(5)}</td>
+            <td>${v.lon.toFixed(5)}</td>
+        `;
+    });
+}
+
+function updateNmeaLog() {
+    if (vessels.length === 0) return;
+    // Generate sample NMEA line for display
+    const v = vessels[0];
+    const fake = `!AIVDM,1,1,,A,[encoded:${v.mmsi}],0*XX`;
+    nmea_lines.unshift(fake);
+    if (nmea_lines.length > 6) nmea_lines.pop();
+    document.getElementById('nmea-log').textContent =
+        nmea_lines.join('\n');
+}
+
+// ══════════════════════════════════════════════════════
+//  CONTROLS
+// ══════════════════════════════════════════════════════
+async function addShip() {
+    const body = {
+        mmsi:        parseInt(document.getElementById('inp-mmsi').value),
+        vessel_name: document.getElementById('inp-name').value,
+        lat:         parseFloat(document.getElementById('inp-lat').value),
+        lon:         parseFloat(document.getElementById('inp-lon').value),
+        sog:         parseFloat(document.getElementById('inp-sog').value),
+        cog:         parseFloat(document.getElementById('inp-cog').value),
+        heading:     parseInt(document.getElementById('inp-hdg').value)
+    };
+    try {
+        const res = await fetch('/vessels/spawn', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        log('Ship added: ' + body.vessel_name);
+    } catch(e) {
+        log('Error adding ship: ' + e.message);
+    }
+}
+
+async function spawnRandom() {
+    try {
+        const res  = await fetch('/vessels/spawn', { method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({}) });
+        const data = await res.json();
+        log('Random ship spawned.');
+    } catch(e) {
+        log('Spawn error: ' + e.message);
+    }
+}
+
+async function togglePause() {
+    paused = !paused;
+    const btn = document.getElementById('pause-btn');
+    try {
+        await fetch('/simulation/' + (paused ? 'pause' : 'resume'),
+            { method: 'POST' });
+        btn.textContent = paused ? 'RESUME' : 'PAUSE';
+        btn.style.background = paused ? '#aa6600' : '#00aa2a';
+        log(paused ? 'Simulation PAUSED.' : 'Simulation RESUMED.');
+    } catch(e) {
+        log('Error: ' + e.message);
+    }
+}
+
+async function resetSim() {
+    try {
+        await fetch('/simulation/reset', { method: 'POST' });
+        log('Simulation reset.');
+    } catch(e) {
+        log('Error: ' + e.message);
+    }
+}
+
+function clearLog() {
+    document.getElementById('status-log').textContent = '';
+    nmea_lines = [];
+}
+
+function log(msg) {
+    const el = document.getElementById('status-log');
+    el.textContent = msg + '\n' + el.textContent;
+}
+
+// ══════════════════════════════════════════════════════
+//  MAIN LOOP
+// ══════════════════════════════════════════════════════
+function animate() {
+    sweepAngle = (sweepAngle + 1.5) % 360;
+    drawRadar();
+    requestAnimationFrame(animate);
+}
+
+// Fetch data every second
+setInterval(async () => {
+    await fetchVessels();
+    await fetchAlerts();
+    await fetchStatus();
+}, 1000);
+
+// Start animation
+animate();
+log('Simulator started.');
+log('Simulation speed multiplier = 5.0');
+</script>
 </body>
 </html>

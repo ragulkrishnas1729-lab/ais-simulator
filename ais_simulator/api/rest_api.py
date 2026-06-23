@@ -184,6 +184,69 @@ def create_api(simulation, alert_system, transport_manager,
                 a["level"] == "CRITICAL" for a in result
             )
         }
+        # ── POST /vessels/spawn ───────────────────────────────────────
+    @app.post("/vessels/spawn")
+    async def spawn_vessel(request: dict = None):
+        """
+        Dynamically inject a new vessel into the running simulation.
+        If no body provided, spawns a random vessel.
+        """
+        import random
+        from ais_simulator.core.vessel import (
+            Vessel, SHIP_TYPE_CARGO, SHIP_TYPE_TANKER,
+            SHIP_TYPE_PASSENGER, NAV_UNDERWAY_ENGINE,
+            VESSEL_CLASS_A
+        )
+
+        if request is None:
+            request = {}
+
+        # Use provided values or generate random ones
+        # Random position near Chennai if no position given
+        base_lat = request.get("lat", 13.0 + random.uniform(-0.3, 0.5))
+        base_lon = request.get("lon", 80.2 + random.uniform(-0.2, 0.3))
+
+        mmsi = request.get("mmsi",
+            random.randint(200000000, 299999999))
+        name = request.get("vessel_name",
+            random.choice([
+                "CHENNAI GLORY", "BAY TRADER", "MARINA STAR",
+                "COROMANDEL", "KAVERI", "GODAVARI",
+                "PALK PRIDE", "GULF RUNNER", "INDIA SPIRIT",
+                "CHENNAI EXPRESS", "MADRAS PIONEER"
+            ]))
+
+        new_vessel = Vessel(
+            mmsi         = mmsi,
+            vessel_name  = name[:20],
+            call_sign    = f"VU{random.randint(1000,9999)}",
+            vessel_class = VESSEL_CLASS_A,
+            ship_type    = random.choice([
+                SHIP_TYPE_CARGO,
+                SHIP_TYPE_TANKER,
+                SHIP_TYPE_PASSENGER
+            ]),
+            lat          = base_lat,
+            lon          = base_lon,
+            sog          = request.get("sog",
+                           round(random.uniform(3.0, 14.0), 1)),
+            cog          = request.get("cog",
+                           round(random.uniform(0, 359), 1)),
+            heading      = request.get("heading",
+                           random.randint(0, 359)),
+            nav_status   = NAV_UNDERWAY_ENGINE,
+            channel      = random.choice(["A", "B"])
+        )
+
+        simulation.add_vessel(new_vessel)
+
+        return {
+            "success": True,
+            "message": f"Vessel {name} added to simulation",
+            "mmsi":    new_vessel.mmsi,
+            "lat":     new_vessel.lat,
+            "lon":     new_vessel.lon
+        }
 
     # ── POST /scenario/load ───────────────────────────────────────
     @app.post("/scenario/load")
